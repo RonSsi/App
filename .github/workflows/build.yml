@@ -1,1 +1,32 @@
+name: Build APK
 
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.7
+      - name: Unpack and download language data
+        run: |
+          unzip -q OcrToWord_Android.zip
+          T=OcrToWord/app/src/main/assets/tessdata
+          B=https://github.com/tesseract-ocr/tessdata_best/raw/main
+          curl -L -o $T/rus.traineddata $B/rus.traineddata
+          curl -L -o $T/eng.traineddata $B/eng.traineddata
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+        working-directory: OcrToWord
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: OcrToWord/app/build/outputs/apk/debug/app-debug.apk
