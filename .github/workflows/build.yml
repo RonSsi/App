@@ -16,10 +16,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 8.7
-      - name: Unpack and download language data
+      - name: Unpack, fix dependency, download language data
         run: |
           unzip -q OcrToWord_Android.zip
-          T=OcrToWord/app/src/main/assets/tessdata
+          cd OcrToWord
+          sed -i 's#repositories { google(); mavenCentral() }#repositories { google(); mavenCentral(); maven("https://jitpack.io") }#' settings.gradle.kts
+          sed -i 's#cz.adaptech.tesseract4android:tesseract4android:4.7.0#com.github.adaptech-cz:Tesseract4Android:4.7.0#' app/build.gradle.kts
+          T=app/src/main/assets/tessdata
           B=https://github.com/tesseract-ocr/tessdata_best/raw/main
           curl -L -o $T/rus.traineddata $B/rus.traineddata
           curl -L -o $T/eng.traineddata $B/eng.traineddata
